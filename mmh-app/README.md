@@ -28,14 +28,14 @@ npm run build
 npm start
 ```
 
-## AP3 – fortgeführter Arbeitsstand 25.11.2026
+## AP3 – fortgeführter Arbeitsstand 01.12.2026
 
 AP3 besitzt eine erste unabhängige TypeScript-Regelbaseline mit einem
 versionierten AP1-Ausschnitt, expliziter Missingness, Kandidaten, Memo-Fundstellen,
 Kontextprüfung und Abstain-Diagnosen. Rohscores sind **keine Wahrscheinlichkeiten**.
-Kalibrierung und endgültige Klassenauflösung sind noch offen. Der nächste
-Entwicklungsschritt ergänzt individuelle Evidenzrevisionen, KI-Replay und eine
-erste Referenzauswertung.
+Kalibrierung und endgültige Klassenauflösung sind noch offen. Die Anwendung
+unterstützt individuelle Evidenzrevisionen, KI-Replay und eine erste
+Referenzauswertung.
 
 Seit dem Stand vom 16.11. sind zusätzliche Memo-Regeln, bidirektionale
 Maschinenstatus-Konflikte mit Originalfundstellen und ein gepaarter
@@ -48,6 +48,20 @@ npm run --silent ap3:compare -- tests/fixtures/ap3/observations.jsonl tests/fixt
 Der Bericht vergleicht strukturierte Beobachtung, individuelles Memo und ihre
 Kombination auf denselben Daten. ObserverHint und externe KI sind in diesem
 E1/E2-Vergleich ausgeschaltet. Die ursprünglichen Eingaben werden nicht verändert.
+
+Der Dezember-Schritt ergänzt Regel-KI-Varianten und nachvollziehbare
+Constraint-Befunde mit Verweisen auf die ursprünglichen Evidenzbeiträge:
+
+```bash
+npm run --silent ap3:ai-plan -- tests/fixtures/ap3/observations.jsonl
+npm run --silent ap3:compare-ai -- observations.jsonl references.jsonl responses.json
+```
+
+Der Plan erzeugt geschlossene Anfragen für `rule_gated`, `parallel` und
+`ai_only`. Die Vergleichsdatei `responses.json` benötigt je Strategie eine
+vollständige Antwortliste; sie ist ein JSON-Objekt, kein JSONL. Antworten
+werden auf Anfrage-Hash, Klassenraum, Fundstellen und einheitliche Modellkennung
+geprüft. Ein Plan allein führt keinen externen Modellaufruf aus.
 
 Nach Aktualisierung einer vorhandenen Installation zuerst `npm run db:push`
 ausführen: Die neue Tabelle `observation_evidence` speichert Ergänzungen separat
@@ -92,7 +106,8 @@ Antworten benötigen Input- und Anfrage-Hash sowie Promptversion
 den Lauf fehlschlagen. Die Evaluation trennt synthetische Beispiele und
 geprüfte Realdaten. Rohscore-Rangfolgen sind diagnostische Baselines.
 
-Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-11-25.md),
+Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-12-01.md),
+[Stand vom 25.11.](docs/AP3_Arbeitsstand_2026-11-25.md),
 [Stand vom 16.11.](docs/AP3_Arbeitsstand_2026-11-16.md)
 und [Ausgangsstand vom 11.11.](docs/AP3_Arbeitsstand_2026-11-11.md).
 

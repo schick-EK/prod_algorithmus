@@ -26,11 +26,30 @@ export function validateOntology(classes: OntologyClass[]): void {
       throw new Error(`Invalid class: ${c.id}`);
     if (c.granularity !== "G0" && !c.fallback_to)
       throw new Error(`Missing fallback: ${c.id}`);
+    if (
+      c.granularity === "G0" &&
+      (c.id !== "PS_UNKNOWN" || c.parent !== null || c.fallback_to !== null)
+    )
+      throw new Error(`Invalid global fallback: ${c.id}`);
+    if (
+      ["G2", "G3"].includes(c.granularity) &&
+      (!c.parent || c.fallback_to !== c.parent)
+    )
+      throw new Error(`Fallback must follow the direct parent: ${c.id}`);
+    if (
+      c.granularity === "G1" &&
+      (c.parent !== null || c.fallback_to !== "PS_UNKNOWN")
+    )
+      throw new Error(`Invalid G1 fallback: ${c.id}`);
     for (const ref of [c.parent, c.fallback_to, ...c.disjoint_with].filter(
       (v): v is string => v !== null,
     )) {
       if (!byId.has(ref)) throw new Error(`Unknown ontology reference: ${ref}`);
     }
+    if (c.granularity === "G3" && byId.get(c.parent!)!.granularity !== "G2")
+      throw new Error(`G3 requires a G2 parent: ${c.id}`);
+    if (c.granularity === "G2" && byId.get(c.parent!)!.granularity !== "G1")
+      throw new Error(`G2 requires a G1 parent: ${c.id}`);
     if (c.fallback_to && byId.get(c.fallback_to)!.granularity >= c.granularity)
       throw new Error(`Fallback must reduce granularity: ${c.id}`);
     if (c.parent && byId.get(c.parent)!.granularity >= c.granularity)

@@ -1,4 +1,4 @@
-import { AnnotationResult } from "./contracts";
+import { AnnotationOptions, AnnotationResult } from "./contracts";
 import { annotate } from "./pipeline";
 
 export interface JsonlRow {
@@ -35,6 +35,7 @@ function observationId(value: unknown): string | null {
 export function annotateBatch(
   inputs: JsonlRow[],
   responses?: JsonlRow[],
+  options: AnnotationOptions = {},
 ): { results: AnnotationResult[]; errors: string[] } {
   const errors: string[] = [];
   const byId = new Map<string, unknown>();
@@ -69,7 +70,7 @@ export function annotateBatch(
       );
       continue;
     }
-    const result = annotate(row.value, id ? byId.get(id) : undefined);
+    const result = annotate(row.value, id ? byId.get(id) : undefined, options);
     results.push(result);
     if (result.decision.status === "INVALID_INPUT")
       errors.push(

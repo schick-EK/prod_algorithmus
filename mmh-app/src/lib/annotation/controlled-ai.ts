@@ -38,7 +38,7 @@ export function buildAiRequest(input: AnnotationInput, candidateIds: string[]) {
           required_context: c.required_context,
         };
       }),
-  };
+  } as const;
   return {
     ...payload,
     request_sha256: digest(payload),

@@ -1,10 +1,24 @@
 /** Experimental AP2/AP3 contract, deliberately distinct from the proposed v1.0. */
 export const INPUT_SCHEMA_VERSION = "ap3-input/0.1.0";
-export const PIPELINE_VERSION = "0.3.0";
-export const RESULT_SCHEMA_VERSION = "ap3-result/0.3.0";
+export const PIPELINE_VERSION = "0.4.0";
+export const RESULT_SCHEMA_VERSION = "ap3-result/0.4.0";
 export const RULESET_VERSION = "0.2.0";
 
 export type EvidenceMode = "combined" | "observation_only" | "memo_only";
+export type AiStrategy = "hybrid" | "rule_gated" | "parallel" | "ai_only";
+export interface AnnotationOptions {
+  mode?: EvidenceMode;
+  observerHint?: boolean;
+  aiStrategy?: AiStrategy;
+}
+export interface ConstraintFinding {
+  constraint_id: string;
+  code: "MISSING_REQUIRED_CONTEXT" | "COUNTEREVIDENCE" | "DISJOINT_SUPPORT";
+  class_ids: string[];
+  evidence_indices: number[];
+  missing_context: string[];
+  eligible_fallback_ids: string[];
+}
 export interface ChannelConflict {
   feature: Feature;
   observed_value: string;
@@ -125,7 +139,18 @@ export interface AnnotationResult {
     ai_component: string;
   };
   audit: {
-    configuration: { mode: EvidenceMode; observer_hint: boolean };
+    configuration: {
+      mode: EvidenceMode;
+      observer_hint: boolean;
+      ai_strategy: AiStrategy;
+    };
+    source_evidence: EvidenceContribution[];
+    constraint_findings: ConstraintFinding[];
+    ai_request: {
+      request_sha256: string;
+      candidate_ids: string[];
+      prompt_version: string;
+    } | null;
     channel_conflicts: ChannelConflict[];
     input: AnnotationInput | null;
     input_sha256: string;
