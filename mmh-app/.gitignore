@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local SQLite database
 local.db
+
+# Local experiment archives and scratch output
+/work/
+/ap3-runs/

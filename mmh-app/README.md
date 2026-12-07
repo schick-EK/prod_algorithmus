@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-## AP3 – fortgeführter Arbeitsstand 01.12.2026
+## AP3 – fortgeführter Arbeitsstand 07.12.2026
 
 AP3 besitzt eine erste unabhängige TypeScript-Regelbaseline mit einem
 versionierten AP1-Ausschnitt, expliziter Missingness, Kandidaten, Memo-Fundstellen,
@@ -62,6 +62,29 @@ Der Plan erzeugt geschlossene Anfragen für `rule_gated`, `parallel` und
 vollständige Antwortliste; sie ist ein JSON-Objekt, kein JSONL. Antworten
 werden auf Anfrage-Hash, Klassenraum, Fundstellen und einheitliche Modellkennung
 geprüft. Ein Plan allein führt keinen externen Modellaufruf aus.
+
+Seit dem 07.12. kann ein konfigurierter Chat-Completions-Dienst diese Anfragen
+auch ausführen. Erforderlich sind `AP3_CHAT_COMPLETIONS_URL` (vollständige URL),
+`AP3_MODEL` und bei externen Diensten `AP3_API_KEY` in der Prozessumgebung.
+Der Dienst muss strikte JSON-Schema-Ausgaben und `max_completion_tokens`
+unterstützen. Die Weboberfläche bleibt im Regelbetrieb; der Anbieter wird
+ausschließlich über den ausdrücklich gestarteten CLI-Versuch aufgerufen.
+
+Nach Konfiguration:
+
+```bash
+mkdir -p work
+npm run --silent ap3:run-ai -- tests/fixtures/ap3/observations.jsonl work/ap3-run-2026-12-07
+npm run --silent ap3:compare-ai -- work/ap3-run-2026-12-07/inputs.jsonl tests/fixtures/ap3/references.jsonl work/ap3-run-2026-12-07/responses.json
+```
+
+Jeder Lauf benötigt ein neues Verzeichnis. Es enthält Eingabesnapshot, Plan,
+Manifest und Einzelbelege; `responses.json` entsteht nur bei vollständigem
+Erfolg. Identische Anfragen werden innerhalb des Laufs wiederverwendet.
+Standardgrenzen sind 50 Anbieteraufrufe, 30 Sekunden je Aufruf und 2048
+Completion-Tokens. Weitere Konfiguration und Grenzen stehen im aktuellen
+Arbeitsstand. Ein Vergleich mit einem echten Anbieter wurde noch nicht
+fachlich evaluiert; die HTTP-Integration ist mit einem lokalen Testserver geprüft.
 
 Nach Aktualisierung einer vorhandenen Installation zuerst `npm run db:push`
 ausführen: Die neue Tabelle `observation_evidence` speichert Ergänzungen separat
@@ -106,7 +129,8 @@ Antworten benötigen Input- und Anfrage-Hash sowie Promptversion
 den Lauf fehlschlagen. Die Evaluation trennt synthetische Beispiele und
 geprüfte Realdaten. Rohscore-Rangfolgen sind diagnostische Baselines.
 
-Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-12-01.md),
+Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-12-07.md),
+[Stand vom 01.12.](docs/AP3_Arbeitsstand_2026-12-01.md),
 [Stand vom 25.11.](docs/AP3_Arbeitsstand_2026-11-25.md),
 [Stand vom 16.11.](docs/AP3_Arbeitsstand_2026-11-16.md)
 und [Ausgangsstand vom 11.11.](docs/AP3_Arbeitsstand_2026-11-11.md).

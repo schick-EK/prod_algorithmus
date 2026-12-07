@@ -15,6 +15,7 @@
     "ap3:compare": "tsx scripts/compare-channels.ts",
     "ap3:ai-plan": "tsx scripts/ai-experiment.ts plan",
     "ap3:compare-ai": "tsx scripts/ai-experiment.ts compare",
+    "ap3:run-ai": "tsx scripts/run-ai.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "npx tsx src/db/migrate.ts",
     "db:push": "drizzle-kit push"
@@ -34,7 +35,8 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "recharts": "^3.10.1",
-    "tsx": "^4.23.13"
+    "tsx": "^4.23.13",
+    "undici": "^7.30.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
