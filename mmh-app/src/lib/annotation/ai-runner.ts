@@ -215,3 +215,5 @@ export async function runAiExperiment(
     );
   }
 }
+
+export type AiRunManifest = Awaited<ReturnType<typeof runAiExperiment>>;

@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-## AP3 – fortgeführter Arbeitsstand 07.12.2026
+## AP3 – fortgeführter Arbeitsstand 14.12.2026
 
 AP3 besitzt eine erste unabhängige TypeScript-Regelbaseline mit einem
 versionierten AP1-Ausschnitt, expliziter Missingness, Kandidaten, Memo-Fundstellen,
@@ -86,6 +86,33 @@ Completion-Tokens. Weitere Konfiguration und Grenzen stehen im aktuellen
 Arbeitsstand. Ein Vergleich mit einem echten Anbieter wurde noch nicht
 fachlich evaluiert; die HTTP-Integration ist mit einem lokalen Testserver geprüft.
 
+Seit dem 14.12. gibt es eine lokale Archivprüfung und einen daran gebundenen
+Strategie-/Konfliktvergleich. Für archivierte Anbieterläufe ist dies der
+empfohlene Auswertungsweg:
+
+```bash
+npm run --silent ap3:verify-ai -- work/ap3-run-2026-12-07
+npm run --silent ap3:compare-run -- work/ap3-run-2026-12-07 tests/fixtures/ap3/references.jsonl > work/ap3-comparison-2026-12-14.json
+```
+
+Beide Befehle arbeiten ohne Anbieteraufruf und ohne API-Schlüssel. Die Prüfung
+akzeptiert nur vollständige, zur aktuellen Pipeline passende Archive. Sie
+vergleicht Eingabesnapshot, rekonstruierten Plan, Aufrufzähler, Einzelbelege,
+ursprüngliche Anbieterantworten und Antwortdatei. Das Ergebnis ist ein
+Inhaltsfingerprint und eine lokale Konsistenzprüfung, kein signierter
+Herkunftsnachweis. Archive während der Prüfung nicht verändern; maximal
+32 MiB je Datei, keine zusätzlichen Dateien oder symbolischen Links im Archiv.
+Vergleichsberichte daher außerhalb des Laufverzeichnisses speichern.
+
+Der Vergleich enthält den bisherigen Referenzbericht und eine Konfliktsicht:
+Befunde pro Beobachtung, originale Evidenz mit Fundstellen, Verwendung für
+die Rohscorebildung sowie hinzugekommene, bestehende und entfallene Befunde
+gegenüber der Regelbaseline. Gleichartige Evidenzpaare werden zusammengefasst;
+Raten zählen Beobachtungen. Synthetische/geprüfte Referenzen und Development/Test
+bleiben getrennt. Befundänderungen sind diagnostisch und belegen keine fachliche
+Verbesserung. Der bisherige `ap3:compare-ai` bleibt für manuell zusammengestellte
+Replay-Dateien verfügbar; er bestätigt keine Archivkonsistenz.
+
 Nach Aktualisierung einer vorhandenen Installation zuerst `npm run db:push`
 ausführen: Die neue Tabelle `observation_evidence` speichert Ergänzungen separat
 von den ursprünglichen Beobachtungen und Rundgangsnotizen.
@@ -129,7 +156,8 @@ Antworten benötigen Input- und Anfrage-Hash sowie Promptversion
 den Lauf fehlschlagen. Die Evaluation trennt synthetische Beispiele und
 geprüfte Realdaten. Rohscore-Rangfolgen sind diagnostische Baselines.
 
-Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-12-07.md),
+Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-12-14.md),
+[Stand vom 07.12.](docs/AP3_Arbeitsstand_2026-12-07.md),
 [Stand vom 01.12.](docs/AP3_Arbeitsstand_2026-12-01.md),
 [Stand vom 25.11.](docs/AP3_Arbeitsstand_2026-11-25.md),
 [Stand vom 16.11.](docs/AP3_Arbeitsstand_2026-11-16.md)

@@ -16,6 +16,8 @@
     "ap3:ai-plan": "tsx scripts/ai-experiment.ts plan",
     "ap3:compare-ai": "tsx scripts/ai-experiment.ts compare",
     "ap3:run-ai": "tsx scripts/run-ai.ts",
+    "ap3:verify-ai": "tsx scripts/ai-archive.ts verify",
+    "ap3:compare-run": "tsx scripts/ai-archive.ts compare",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "npx tsx src/db/migrate.ts",
     "db:push": "drizzle-kit push"

@@ -133,6 +133,64 @@ function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Validate a stored or live completion identically, without making a request. */
+export function parseChatCompletion(
+  envelope: unknown,
+  input: AnnotationInput,
+  request: AiRequest,
+): AiResponse {
+  if (
+    !object(envelope) ||
+    typeof envelope.model !== "string" ||
+    !envelope.model.trim() ||
+    !Array.isArray(envelope.choices) ||
+    envelope.choices.length !== 1
+  )
+    throw new ProviderError("INVALID_COMPLETION");
+  const choice = envelope.choices[0];
+  if (
+    !object(choice) ||
+    !object(choice.message) ||
+    choice.message.role !== "assistant"
+  )
+    throw new ProviderError("INVALID_COMPLETION");
+  if (choice.message.refusal) throw new ProviderError("MODEL_REFUSAL");
+  if (choice.finish_reason !== "stop")
+    throw new ProviderError("INCOMPLETE_COMPLETION");
+  if (typeof choice.message.content !== "string")
+    throw new ProviderError("INVALID_COMPLETION");
+  let generated: unknown;
+  try {
+    generated = JSON.parse(choice.message.content);
+  } catch {
+    throw new ProviderError("INVALID_SCORE_JSON");
+  }
+  if (
+    !object(generated) ||
+    Object.keys(generated).some((k) => k !== "scores") ||
+    !Array.isArray(generated.scores)
+  )
+    throw new ProviderError("INVALID_SCORE_JSON");
+  const response: AiResponse = {
+    observation_id: input.observation_id,
+    input_sha256: request.input_sha256,
+    request_sha256: request.request_sha256,
+    prompt_version: request.prompt_version,
+    model_id: envelope.model,
+    scores: generated.scores,
+  };
+  try {
+    validateAiResponse(
+      response,
+      input,
+      request.candidates.map((c) => c.id),
+    );
+  } catch {
+    throw new ProviderError("INVALID_EVIDENCE");
+  }
+  return response;
+}
+
 /** Execute one bounded request. Metadata is supplied locally, never by the
  * generated text. No automatic retries or redirection of credentials. */
 export async function completeMemo(
@@ -209,55 +267,9 @@ export async function completeMemo(
     } catch {
       throw new ProviderError("INVALID_JSON");
     }
-    if (
-      !object(envelope) ||
-      typeof envelope.model !== "string" ||
-      !envelope.model.trim() ||
-      !Array.isArray(envelope.choices) ||
-      envelope.choices.length !== 1
-    )
-      throw new ProviderError("INVALID_COMPLETION");
-    const choice = envelope.choices[0];
-    if (
-      !object(choice) ||
-      !object(choice.message) ||
-      choice.message.role !== "assistant"
-    )
-      throw new ProviderError("INVALID_COMPLETION");
-    if (choice.message.refusal) throw new ProviderError("MODEL_REFUSAL");
-    if (choice.finish_reason !== "stop")
-      throw new ProviderError("INCOMPLETE_COMPLETION");
-    if (typeof choice.message.content !== "string")
-      throw new ProviderError("INVALID_COMPLETION");
-    let generated: unknown;
-    try {
-      generated = JSON.parse(choice.message.content);
-    } catch {
-      throw new ProviderError("INVALID_SCORE_JSON");
-    }
-    if (
-      !object(generated) ||
-      Object.keys(generated).some((k) => k !== "scores") ||
-      !Array.isArray(generated.scores)
-    )
-      throw new ProviderError("INVALID_SCORE_JSON");
-    const response: AiResponse = {
-      observation_id: input.observation_id,
-      input_sha256: request.input_sha256,
-      request_sha256: request.request_sha256,
-      prompt_version: request.prompt_version,
-      model_id: envelope.model,
-      scores: generated.scores,
-    };
-    try {
-      validateAiResponse(
-        response,
-        input,
-        request.candidates.map((c) => c.id),
-      );
-    } catch {
-      throw new ProviderError("INVALID_EVIDENCE");
-    }
+    const response = parseChatCompletion(envelope, input, request);
+    // Parsing above has verified the provider's model field.
+    const providerModel = response.model_id;
     return {
       response,
       request_body: body,
@@ -266,12 +278,15 @@ export async function completeMemo(
         adapter_version: CHAT_ADAPTER_VERSION,
         endpoint: config.endpoint,
         requested_model: config.model,
-        reported_model: envelope.model,
+        reported_model: providerModel,
         started_at: startedAt,
         finished_at: new Date().toISOString(),
         duration_ms: Math.round(performance.now() - started),
         provider_request_id: http.headers.get("x-request-id"),
-        completion_id: typeof envelope.id === "string" ? envelope.id : null,
+        completion_id:
+          object(envelope) && typeof envelope.id === "string"
+            ? envelope.id
+            : null,
         http_status: http.status,
         request_body_sha256: digest(body),
         response_sha256: digest(envelope),
