@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-## AP3 – fortgeführter Arbeitsstand 14.12.2026
+## AP3 – fortgeführter Arbeitsstand 23.12.2026
 
 AP3 besitzt eine erste unabhängige TypeScript-Regelbaseline mit einem
 versionierten AP1-Ausschnitt, expliziter Missingness, Kandidaten, Memo-Fundstellen,
@@ -113,6 +113,38 @@ bleiben getrennt. Befundänderungen sind diagnostisch und belegen keine fachlich
 Verbesserung. Der bisherige `ap3:compare-ai` bleibt für manuell zusammengestellte
 Replay-Dateien verfügbar; er bestätigt keine Archivkonsistenz.
 
+Seit dem 23.12. unterstützt eine separate CLI die Vorbereitung fachlicher
+Referenzen mit zwei Bewertungen und einer dritten Person zur Klärung von
+Abweichungen:
+
+```bash
+mkdir -p work
+npm run --silent ap3:reference-task -- tests/fixtures/ap3/observations.jsonl work/reference-task reviewer-a reviewer-b
+npm run --silent ap3:reference-status -- work/reference-task work/reference-task/review-a.jsonl work/reference-task/review-b.jsonl
+```
+
+Die Kennungen müssen zwei verschiedenen Bewertenden zugeordnet werden.
+Jeweils nur `packet-a.json` und `review-a.jsonl` bzw. die entsprechenden B-Dateien
+getrennt zur Bewertung geben. Die Pakete enthalten Beobachtungen und die
+vollständigen Klassendefinitionen des experimentellen Ausschnitts. Modell- und
+Regelvorschläge, ObserverHint und alte Ablaufartlabels werden ausgeblendet.
+Vorlagen beginnen ohne Labels, Begründungen oder Bewertungszeitpunkte.
+
+Erst nach zwei übereinstimmenden Bewertungen bzw. dokumentierter Klärung aller
+Abweichungen kann ein neues Referenzpaket erzeugt werden:
+
+```bash
+npm run --silent ap3:reference-export -- work/reference-task work/reference-task/review-a.jsonl work/reference-task/review-b.jsonl work/reference-export
+npm run --silent ap3:evaluate -- work/reference-export/inputs.jsonl work/reference-export/references.jsonl
+```
+
+Bei Abweichungen folgt als zusätzliches Argument die ausgefüllte
+`adjudications.jsonl`. Gruppen und Development/Test-Splits werden vor der
+Bewertung eingefroren; standardmäßig liegt jede Studie als ganze Gruppe im
+Development-Split. Synthetische Eingaben behalten die Kennzeichnung
+`synthetic`. Der Ablauf und die Datensatzformate stehen im
+[Arbeitsstand vom 23.12.](docs/AP3_Arbeitsstand_2026-12-23.md).
+
 Nach Aktualisierung einer vorhandenen Installation zuerst `npm run db:push`
 ausführen: Die neue Tabelle `observation_evidence` speichert Ergänzungen separat
 von den ursprünglichen Beobachtungen und Rundgangsnotizen.
@@ -156,7 +188,8 @@ Antworten benötigen Input- und Anfrage-Hash sowie Promptversion
 den Lauf fehlschlagen. Die Evaluation trennt synthetische Beispiele und
 geprüfte Realdaten. Rohscore-Rangfolgen sind diagnostische Baselines.
 
-Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-12-14.md),
+Details und Grenzen: [aktueller Entwicklungsschritt](docs/AP3_Arbeitsstand_2026-12-23.md),
+[Stand vom 14.12.](docs/AP3_Arbeitsstand_2026-12-14.md),
 [Stand vom 07.12.](docs/AP3_Arbeitsstand_2026-12-07.md),
 [Stand vom 01.12.](docs/AP3_Arbeitsstand_2026-12-01.md),
 [Stand vom 25.11.](docs/AP3_Arbeitsstand_2026-11-25.md),

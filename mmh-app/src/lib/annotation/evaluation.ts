@@ -1,4 +1,5 @@
 import {
+  AnnotationInput,
   AnnotationResult,
   DecisionStatus,
   PIPELINE_VERSION,
@@ -101,15 +102,50 @@ export function validateReferences(values: unknown[]): ReferenceAnnotation[] {
   return structuredClone(values) as ReferenceAnnotation[];
 }
 
+/** Shared dataset checks for reference preparation and later evaluation. */
+export function validateReferenceDataset(
+  inputs: AnnotationInput[],
+  referenceValues: unknown[],
+): ReferenceAnnotation[] {
+  const references = validateReferences(referenceValues);
+  const byId = new Map(inputs.map((input) => [input.observation_id, input]));
+  if (
+    byId.size !== inputs.length ||
+    references.length !== inputs.length ||
+    references.some((ref) => !byId.has(ref.observation_id))
+  )
+    throw new Error(
+      "Every annotation must have exactly one reference; unmatched observations/references found",
+    );
+  const memoSplits = new Map<string, string>();
+  for (const ref of references) {
+    const input = byId.get(ref.observation_id)!;
+    if (
+      ref.source === "human_reviewed" &&
+      input.provenance.source === "synthetic"
+    )
+      throw new Error(
+        "Synthetic observations cannot be reported as empirical human-reviewed data",
+      );
+    for (const sourceId of input.memo.source_ids) {
+      const key = JSON.stringify([input.provenance.study_id, sourceId]);
+      if (memoSplits.has(key) && memoSplits.get(key) !== ref.split)
+        throw new Error("Shared memo evidence crosses development/test splits");
+      memoSplits.set(key, ref.split);
+    }
+  }
+  return references;
+}
+
 export function evaluateAnnotations(
   results: AnnotationResult[],
   referenceValues: unknown[],
 ) {
-  const references = validateReferences(referenceValues);
   const byId = new Map<string, AnnotationResult>();
   for (const result of results) {
     if (
       !result.observation_id ||
+      result.audit.input?.observation_id !== result.observation_id ||
       byId.has(result.observation_id) ||
       result.decision.status === "INVALID_INPUT" ||
       result.schema_version !== RESULT_SCHEMA_VERSION ||
@@ -121,31 +157,14 @@ export function evaluateAnnotations(
       );
     byId.set(result.observation_id, result);
   }
-  if (
-    references.length !== results.length ||
-    references.some((ref) => !byId.has(ref.observation_id))
-  )
-    throw new Error(
-      "Every annotation must have exactly one reference; unmatched observations/references found",
-    );
-  const memoSplits = new Map<string, string>();
-  for (const ref of references) {
-    if (
-      ref.source === "human_reviewed" &&
-      byId.get(ref.observation_id)!.audit.input?.provenance.source ===
-        "synthetic"
-    )
-      throw new Error(
-        "Synthetic observations cannot be reported as empirical human-reviewed data",
-      );
-    const input = byId.get(ref.observation_id)!.audit.input;
-    for (const sourceId of input?.memo.source_ids ?? []) {
-      const key = JSON.stringify([input!.provenance.study_id, sourceId]);
-      if (memoSplits.has(key) && memoSplits.get(key) !== ref.split)
-        throw new Error("Shared memo evidence crosses development/test splits");
-      memoSplits.set(key, ref.split);
-    }
-  }
+  const references = validateReferenceDataset(
+    results.map((result) => {
+      if (!result.audit.input)
+        throw new Error("Evaluation requires captured annotation inputs");
+      return result.audit.input;
+    }),
+    referenceValues,
+  );
   const ordered = [...references].sort((a, b) =>
     a.observation_id < b.observation_id
       ? -1

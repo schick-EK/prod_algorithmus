@@ -18,6 +18,9 @@
     "ap3:run-ai": "tsx scripts/run-ai.ts",
     "ap3:verify-ai": "tsx scripts/ai-archive.ts verify",
     "ap3:compare-run": "tsx scripts/ai-archive.ts compare",
+    "ap3:reference-task": "tsx scripts/reference-review.ts prepare",
+    "ap3:reference-status": "tsx scripts/reference-review.ts status",
+    "ap3:reference-export": "tsx scripts/reference-review.ts export",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "npx tsx src/db/migrate.ts",
     "db:push": "drizzle-kit push"
